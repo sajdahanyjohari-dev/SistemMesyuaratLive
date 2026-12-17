@@ -205,9 +205,9 @@
         </button>`;
     }
 
-    const leftSeats = [1, 2, 3, 4, 5].map(buildSeatHtml).join('');
-    const bottomSeats = [6, 7, 8].map(buildSeatHtml).join('');
-    const rightSeats = [9, 10, 11, 12, 13].map(buildSeatHtml).join('');
+    const leftSeats = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(buildSeatHtml).join('');
+    const bottomSeats = [10, 11, 12, 13].map(buildSeatHtml).join('');
+    const rightSeats = [14, 15, 16, 17, 18, 19, 20, 21, 22].map(buildSeatHtml).join('');
     const physicalTotal = Array.from(bySeat.keys()).length;
 
     arena.innerHTML = `
@@ -525,13 +525,32 @@
 
     let opts = '<option value="auto">Automatik (Kerusi Kosong Terdekat)</option>';
     for (let i = 1; i <= Store.TOTAL_U_SEATS; i++) {
-      const wing = i <= 5 ? 'Sayap Kiri' : i <= 8 ? 'Hadapan' : 'Sayap Kanan';
+      const wing = i <= 9 ? 'Sayap Kiri' : i <= 13 ? 'Hadapan' : 'Sayap Kanan';
       const occ = occupied.get(i);
       opts += `<option value="${i}">Kerusi #${i} (${wing})${occ ? ' — Diduduki: ' + escapeHtml(occ) : ' — Kosong'}</option>`;
     }
     sel.innerHTML = opts;
     if (Array.from(sel.options).some((o) => o.value === currentVal)) {
       sel.value = currentVal;
+    }
+
+    const dl = $('#member-names-list');
+    if (dl) {
+      const seen = new Set();
+      const names = [];
+      (Store.HOSPITAL_BALING_MEMBERS || []).forEach((m) => {
+        if (!seen.has(m.name)) {
+          seen.add(m.name);
+          names.push(m.name);
+        }
+      });
+      state.attendance.forEach((a) => {
+        if (a.name && !seen.has(a.name)) {
+          seen.add(a.name);
+          names.push(a.name);
+        }
+      });
+      dl.innerHTML = names.map((n) => `<option value="${escapeHtml(n)}"></option>`).join('');
     }
   }
 
@@ -612,8 +631,15 @@
             <h3>${escapeHtml(f.title)}</h3>
             ${f.ref ? `<span class="minute-meta">Rujukan: ${escapeHtml(f.ref)}</span>` : ''}
             <p>${escapeHtml(f.detail)}</p>
+            <div class="feedback-response-box">
+              <label for="fb-resp-${escapeHtml(f.id)}">Maklum Balas (Tindakan: ${escapeHtml(f.pic || '-')})</label>
+              <div class="feedback-response-row">
+                <input type="text" id="fb-resp-${escapeHtml(f.id)}" value="${escapeHtml(f.picResponse || '')}" placeholder="Belum diisi — taip maklum balas terkini..." />
+                <button class="btn btn-soft btn-xs" type="button" data-save-fb-resp="${escapeHtml(f.id)}">Simpan</button>
+              </div>
+            </div>
             <div class="feedback-foot">
-              <span>Oleh: <strong>${escapeHtml(f.author)}</strong><br/>PIC: ${escapeHtml(f.pic || '-')}</span>
+              <span>Oleh: <strong>${escapeHtml(f.author)}</strong><br/>Tindakan: ${escapeHtml(f.pic || '-')}</span>
               <select class="input-select" data-fb-status="${escapeHtml(f.id)}" aria-label="Tukar status maklumbalas">
                 <option value="Baru" ${f.status === 'Baru' ? 'selected' : ''}>Baru</option>
                 <option value="Dalam Tindakan" ${f.status === 'Dalam Tindakan' ? 'selected' : ''}>Dalam Tindakan</option>
@@ -1108,6 +1134,25 @@
       }
     });
 
+    // Auto-isi Unit & Jawatan apabila nama ahli Hospital Baling dipilih
+    $('#att-name').addEventListener('input', () => {
+      const val = ($('#att-name').value || '').trim().toLowerCase();
+      if (!val) return;
+      const st = Store.getState();
+      const matched =
+        st.attendance.find((a) => a.name.toLowerCase() === val) ||
+        (Store.HOSPITAL_BALING_MEMBERS || []).find((m) => m.name.toLowerCase() === val);
+      if (matched) {
+        const unitSel = $('#att-unit');
+        if (Array.from(unitSel.options).some((o) => o.value === matched.unit)) {
+          unitSel.value = matched.unit;
+        }
+        if (matched.role) {
+          $('#att-role').value = matched.role;
+        }
+      }
+    });
+
     // Borang Pengesahan Kehadiran
     $('#form-attendance').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1205,8 +1250,9 @@
           author: $('#fb-author').value.trim(),
           pic: $('#fb-pic').value.trim(),
           priority: $('#fb-priority').value,
-          status: 'Baru',
+          status: $('#fb-response').value.trim() ? 'Dalam Tindakan' : 'Baru',
           detail: $('#fb-detail').value.trim(),
+          picResponse: $('#fb-response').value.trim(),
           createdAt: Date.now()
         });
       });
@@ -1217,6 +1263,23 @@
 
     $('#fb-filter-status').addEventListener('change', () => renderFeedbackList(Store.getState()));
     $('#fb-filter-category').addEventListener('change', () => renderFeedbackList(Store.getState()));
+
+    $('#feedback-list').addEventListener('click', (e) => {
+      const saveBtn = e.target.closest('[data-save-fb-resp]');
+      if (!saveBtn) return;
+      const id = saveBtn.dataset.saveFbResp;
+      const input = $(`#fb-resp-${id}`);
+      if (!input) return;
+      const val = input.value.trim();
+      Store.commit((draft) => {
+        const item = draft.feedbacks.find((f) => f.id === id);
+        if (item) {
+          item.picResponse = val;
+          if (val && item.status === 'Baru') item.status = 'Dalam Tindakan';
+        }
+      });
+      showToast('Maklum balas PIC disimpan secara live.');
+    });
 
     $('#feedback-list').addEventListener('change', (e) => {
       const sel = e.target.closest('[data-fb-status]');

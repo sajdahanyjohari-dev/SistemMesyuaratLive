@@ -954,7 +954,7 @@ button, input, select, textarea {
 
 .seat-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 7px;
 }
 
@@ -1564,6 +1564,30 @@ input:focus, select:focus, textarea:focus {
   border-top: 1px dashed var(--border-arch);
   padding-top: 8px;
   font-size: 11.5px;
+}
+
+.feedback-response-box {
+  background: var(--bg-studio);
+  border: 1px solid var(--border-arch);
+  border-radius: 9px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.feedback-response-box label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--indigo-700);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.feedback-response-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
 
 /* ==================== LIVE PROPOSALS & COMMENTS ==================== */

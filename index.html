@@ -22,8 +22,8 @@
           </svg>
         </div>
         <div class="brand-text">
-          <span class="brand-title">Portal Mesyuarat Jabatan</span>
-          <span class="brand-sub">Bilik Persidangan &bull; Kolaborasi Live</span>
+          <span class="brand-title">Jawatankuasa Pengurusan ICT</span>
+          <span class="brand-sub">Hospital Baling &bull; Kolaborasi Live</span>
         </div>
       </div>
 
@@ -416,19 +416,33 @@
           <form id="form-attendance" class="stack-form">
             <div class="form-row-2">
               <label class="field">
-                <span>Nama Penuh Peserta *</span>
-                <input type="text" id="att-name" placeholder="cth. Cik Farah Nadia binti Kamal" required />
+                <span>Nama Penuh Peserta * (Taip atau pilih ahli)</span>
+                <input type="text" id="att-name" list="member-names-list" placeholder="cth. Dr. Ahmad Zulhimi Bin Ismail" required />
+                <datalist id="member-names-list"></datalist>
               </label>
               <label class="field">
-                <span>Unit / Bahagian *</span>
+                <span>Unit / Jabatan *</span>
                 <select id="att-unit" required>
-                  <option value="Pengurusan">Pengurusan</option>
-                  <option value="Pentadbiran">Pentadbiran</option>
-                  <option value="Kewangan">Kewangan</option>
-                  <option value="Teknologi Maklumat">Teknologi Maklumat</option>
-                  <option value="Operasi">Operasi</option>
-                  <option value="Sumber Manusia">Sumber Manusia</option>
-                  <option value="Komunikasi Korporat">Komunikasi Korporat</option>
+                  <option value="Pengurusan Tertinggi">Pengurusan Tertinggi</option>
+                  <option value="Unit Pengurusan Maklumat (ICT)">Unit Pengurusan Maklumat (ICT)</option>
+                  <option value="Jabatan Kecemasan & Trauma">Jabatan Kecemasan &amp; Trauma</option>
+                  <option value="Jabatan Patologi & Transfusi">Jabatan Patologi &amp; Transfusi</option>
+                  <option value="Jabatan Dietetik & Sajian">Jabatan Dietetik &amp; Sajian</option>
+                  <option value="Jabatan Obstetrik & Ginekologi">Jabatan Obstetrik &amp; Ginekologi</option>
+                  <option value="Jabatan Orthopedik">Jabatan Orthopedik</option>
+                  <option value="Jabatan Psikiatri">Jabatan Psikiatri</option>
+                  <option value="Jabatan Pembedahan Am">Jabatan Pembedahan Am</option>
+                  <option value="Jabatan Perubatan">Jabatan Perubatan</option>
+                  <option value="Jabatan Farmasi">Jabatan Farmasi</option>
+                  <option value="Unit Kejuruteraan">Unit Kejuruteraan</option>
+                  <option value="Unit Rekod Perubatan">Unit Rekod Perubatan</option>
+                  <option value="Unit Terapi Cara Kerja">Unit Terapi Cara Kerja</option>
+                  <option value="Unit Kejururawatan">Unit Kejururawatan</option>
+                  <option value="Unit Kerja Sosial Perubatan">Unit Kerja Sosial Perubatan</option>
+                  <option value="Unit Hemodialisis">Unit Hemodialisis</option>
+                  <option value="Unit Keselamatan">Unit Keselamatan</option>
+                  <option value="Unit Keselamatan & Kesihatan Pekerjaan">Unit Keselamatan &amp; Kesihatan Pekerjaan</option>
+                  <option value="Unit Perhubungan Awam">Unit Perhubungan Awam</option>
                 </select>
               </label>
             </div>
@@ -558,8 +572,13 @@
             </div>
 
             <label class="field">
-              <span>Perincian Maklumbalas *</span>
-              <textarea id="fb-detail" rows="3" placeholder="Nyatakan status kemajuan, punca isu, atau cadangan pindaan minit..." required></textarea>
+              <span>Minit / Keputusan Mesyuarat *</span>
+              <textarea id="fb-detail" rows="3" placeholder="Nyatakan petikan minit, isu berbangkit, atau keputusan mesyuarat..." required></textarea>
+            </label>
+
+            <label class="field">
+              <span>Maklum Balas Semasa (Kolum Maklum Balas PIC)</span>
+              <textarea id="fb-response" rows="2" placeholder="Isi status tindakan / maklum balas terkini oleh jabatan/unit berkaitan (jika ada)..."></textarea>
             </label>
 
             <div class="form-actions">
@@ -764,15 +783,28 @@
           <input type="text" id="profile-name" required />
         </label>
         <label class="field">
-          <span>Unit / Bahagian</span>
+          <span>Unit / Jabatan</span>
           <select id="profile-unit">
-            <option value="Pengurusan">Pengurusan</option>
-            <option value="Pentadbiran">Pentadbiran</option>
-            <option value="Kewangan">Kewangan</option>
-            <option value="Teknologi Maklumat">Teknologi Maklumat</option>
-            <option value="Operasi">Operasi</option>
-            <option value="Sumber Manusia">Sumber Manusia</option>
-            <option value="Komunikasi Korporat">Komunikasi Korporat</option>
+            <option value="Pengurusan Tertinggi">Pengurusan Tertinggi</option>
+            <option value="Unit Pengurusan Maklumat (ICT)">Unit Pengurusan Maklumat (ICT)</option>
+            <option value="Jabatan Kecemasan & Trauma">Jabatan Kecemasan &amp; Trauma</option>
+            <option value="Jabatan Patologi & Transfusi">Jabatan Patologi &amp; Transfusi</option>
+            <option value="Jabatan Dietetik & Sajian">Jabatan Dietetik &amp; Sajian</option>
+            <option value="Jabatan Obstetrik & Ginekologi">Jabatan Obstetrik &amp; Ginekologi</option>
+            <option value="Jabatan Orthopedik">Jabatan Orthopedik</option>
+            <option value="Jabatan Psikiatri">Jabatan Psikiatri</option>
+            <option value="Jabatan Pembedahan Am">Jabatan Pembedahan Am</option>
+            <option value="Jabatan Perubatan">Jabatan Perubatan</option>
+            <option value="Jabatan Farmasi">Jabatan Farmasi</option>
+            <option value="Unit Kejuruteraan">Unit Kejuruteraan</option>
+            <option value="Unit Rekod Perubatan">Unit Rekod Perubatan</option>
+            <option value="Unit Terapi Cara Kerja">Unit Terapi Cara Kerja</option>
+            <option value="Unit Kejururawatan">Unit Kejururawatan</option>
+            <option value="Unit Kerja Sosial Perubatan">Unit Kerja Sosial Perubatan</option>
+            <option value="Unit Hemodialisis">Unit Hemodialisis</option>
+            <option value="Unit Keselamatan">Unit Keselamatan</option>
+            <option value="Unit Keselamatan & Kesihatan Pekerjaan">Unit Keselamatan &amp; Kesihatan Pekerjaan</option>
+            <option value="Unit Perhubungan Awam">Unit Perhubungan Awam</option>
           </select>
         </label>
         <label class="field">
