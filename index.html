@@ -194,11 +194,14 @@
               <h2>Pelan Bilik Mesyuarat Bentuk-U (Live)</h2>
               <p class="card-sub">Kedudukan peserta secara langsung di meja kayu oak seperti susun atur bilik mesyuarat. Klik mana-mana kerusi untuk semak atau daftar masuk.</p>
             </div>
-            <div class="legend-pills">
-              <span class="legend-item"><i class="dot dot-present"></i> Hadir Fizikal</span>
-              <span class="legend-item"><i class="dot dot-online"></i> Dalam Talian</span>
-              <span class="legend-item"><i class="dot dot-absent"></i> Tidak Hadir</span>
-              <span class="legend-item"><i class="dot dot-pending"></i> Kosong / Belum Sah</span>
+            <div class="room-header-right">
+              <div class="legend-pills">
+                <span class="legend-item"><i class="dot dot-present"></i> Hadir Fizikal</span>
+                <span class="legend-item"><i class="dot dot-online"></i> Dalam Talian</span>
+                <span class="legend-item"><i class="dot dot-absent"></i> Tidak Hadir</span>
+                <span class="legend-item"><i class="dot dot-pending"></i> Kosong / Belum Sah</span>
+              </div>
+              <button class="btn btn-soft btn-xs" id="btn-edit-seating" type="button">Susun Kerusi</button>
             </div>
           </div>
 
@@ -942,6 +945,59 @@
           </div>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SUSUNAN KERUSI MEJA BENTUK-U ==================== -->
+  <div class="modal-overlay" id="modal-seating" hidden>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Sunting Susunan Kerusi Meja Bentuk-U</h3>
+          <p class="card-sub">Ubah bilangan kerusi bagi setiap sayap meja dan tetapkan atau tukar kedudukan peserta secara langsung.</p>
+        </div>
+        <button class="btn btn-icon" id="btn-close-seating" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="form-seating" class="modal-body stack-form">
+        <div class="form-row-3">
+          <label class="field">
+            <span>Kerusi Sayap Kiri (1–15)</span>
+            <input type="number" id="seat-count-left" min="1" max="15" value="9" required />
+          </label>
+          <label class="field">
+            <span>Kerusi Hadapan (1–10)</span>
+            <input type="number" id="seat-count-bottom" min="1" max="10" value="4" required />
+          </label>
+          <label class="field">
+            <span>Kerusi Sayap Kanan (1–15)</span>
+            <input type="number" id="seat-count-right" min="1" max="15" value="9" required />
+          </label>
+        </div>
+        <div>
+          <h4 style="margin-bottom:8px">Pengagihan Kerusi Mengikut Nombor</h4>
+          <div class="seating-assign-grid" id="seating-assign-list"></div>
+        </div>
+        <div class="modal-footer flush">
+          <button class="btn btn-soft" id="btn-auto-seat-all" type="button">Susun Automatik Hadir Fizikal</button>
+          <button class="btn btn-primary" type="submit">Simpan Susunan Kerusi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SUNTING INTIPATI ITEM ==================== -->
+  <div class="modal-overlay" id="modal-edit-item" hidden>
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <h3 id="edit-item-modal-title">Sunting Maklumat</h3>
+        <button class="btn btn-icon" id="btn-close-edit-item" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="form-edit-item" class="modal-body stack-form">
+        <div id="edit-item-fields" class="stack-form"></div>
+        <div class="modal-footer flush">
+          <button class="btn btn-primary" type="submit">Simpan Perubahan</button>
+        </div>
+      </form>
     </div>
   </div>
 

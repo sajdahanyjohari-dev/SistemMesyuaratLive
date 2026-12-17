@@ -153,7 +153,8 @@
         chair: 'Dr. Selvanaayagam Shanmuganathan',
         secretary: 'Mohd Shahidan Bin Mohd Shafie (FA6)',
         status: 'MESYUARAT LIVE',
-        activeAgendaId: 'ag-3'
+        activeAgendaId: 'ag-3',
+        seatLayout: { left: 9, bottom: 4, right: 9 }
       },
       agendas: [
         { id: 'ag-1', text: '1.0 Perutusan Pengerusi' },
@@ -403,8 +404,25 @@
 
   const channel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel(CHANNEL_NAME) : null;
 
+  function getSeatLayout(targetState) {
+    const sl = (targetState && targetState.meeting && targetState.meeting.seatLayout) || {};
+    return {
+      left: Math.max(1, Math.min(15, Number(sl.left) || 9)),
+      bottom: Math.max(1, Math.min(10, Number(sl.bottom) || 4)),
+      right: Math.max(1, Math.min(15, Number(sl.right) || 9))
+    };
+  }
+
+  function getTotalUSeats(targetState) {
+    const sl = getSeatLayout(targetState);
+    return sl.left + sl.bottom + sl.right;
+  }
+
   function normalizeSessions(target) {
     if (!target.activeSessionId) target.activeSessionId = 'ses-bil3-2026';
+    if (target.meeting && !target.meeting.seatLayout) {
+      target.meeting.seatLayout = { left: 9, bottom: 4, right: 9 };
+    }
     if (!target.savedSessions || typeof target.savedSessions !== 'object') {
       target.savedSessions = {};
     }
@@ -520,7 +538,8 @@
         chair,
         secretary,
         status: 'MESYUARAT LIVE',
-        activeAgendaId: agendas[0].id
+        activeAgendaId: agendas[0].id,
+        seatLayout: { left: 9, bottom: 4, right: 9 }
       };
       draft.agendas = agendas;
       draft.minutes = [];
@@ -684,6 +703,8 @@
 
   global.MeetingStore = {
     TOTAL_U_SEATS,
+    getSeatLayout,
+    getTotalUSeats,
     HOSPITAL_BALING_MEMBERS,
     getState: () => state,
     subscribe: (fn) => {

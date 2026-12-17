@@ -12,6 +12,7 @@
   let activeObjectUrl = null;
   let detectedNetworkInfo = null;
   let customQrBaseUrl = '';
+  let editingItemContext = null;
 
   const $ = (sel) => document.querySelector(sel);
   const $$ = (sel) => Array.from(document.querySelectorAll(sel));
@@ -205,9 +206,15 @@
         </button>`;
     }
 
-    const leftSeats = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(buildSeatHtml).join('');
-    const bottomSeats = [10, 11, 12, 13].map(buildSeatHtml).join('');
-    const rightSeats = [14, 15, 16, 17, 18, 19, 20, 21, 22].map(buildSeatHtml).join('');
+    const layout = Store.getSeatLayout(state);
+    const totalSeats = layout.left + layout.bottom + layout.right;
+    const leftNums = Array.from({ length: layout.left }, (_, i) => i + 1);
+    const bottomNums = Array.from({ length: layout.bottom }, (_, i) => layout.left + i + 1);
+    const rightNums = Array.from({ length: layout.right }, (_, i) => layout.left + layout.bottom + i + 1);
+
+    const leftSeats = leftNums.map(buildSeatHtml).join('');
+    const bottomSeats = bottomNums.map(buildSeatHtml).join('');
+    const rightSeats = rightNums.map(buildSeatHtml).join('');
     const physicalTotal = Array.from(bySeat.keys()).length;
 
     arena.innerHTML = `
@@ -217,7 +224,7 @@
       </div>
       <div class="u-center-void">
         <span>Meja Kayu Oak Bentuk-U</span>
-        <strong>${physicalTotal} / ${Store.TOTAL_U_SEATS}</strong>
+        <strong>${physicalTotal} / ${totalSeats}</strong>
         <small>Kerusi fizikal terisi</small>
       </div>
       <div class="u-wing-right">
@@ -435,6 +442,7 @@
               <span class="minute-meta">Fail: <strong>${escapeHtml(m.fileName || 'minit.txt')}</strong></span>
               <div class="btn-group">
                 <button class="btn btn-soft btn-xs" type="button" data-preview-minit="${escapeHtml(m.id)}">Pratonton</button>
+                <button class="btn btn-soft btn-xs" type="button" data-edit-minit="${escapeHtml(m.id)}">Sunting</button>
                 <button class="btn btn-soft btn-xs" type="button" data-download-minit="${escapeHtml(m.id)}">Muat Turun</button>
                 ${m.status !== 'Disahkan' ? `<button class="btn btn-primary btn-xs" type="button" data-verify-minit="${escapeHtml(m.id)}">Sahkan Minit</button>` : ''}
                 <button class="btn btn-danger-soft btn-xs" type="button" data-delete-minit="${escapeHtml(m.id)}">Padam</button>
@@ -523,9 +531,11 @@
       }
     });
 
+    const layout = Store.getSeatLayout(state);
+    const totalSeats = layout.left + layout.bottom + layout.right;
     let opts = '<option value="auto">Automatik (Kerusi Kosong Terdekat)</option>';
-    for (let i = 1; i <= Store.TOTAL_U_SEATS; i++) {
-      const wing = i <= 9 ? 'Sayap Kiri' : i <= 13 ? 'Hadapan' : 'Sayap Kanan';
+    for (let i = 1; i <= totalSeats; i++) {
+      const wing = i <= layout.left ? 'Sayap Kiri' : i <= layout.left + layout.bottom ? 'Hadapan' : 'Sayap Kanan';
       const occ = occupied.get(i);
       opts += `<option value="${i}">Kerusi #${i} (${wing})${occ ? ' — Diduduki: ' + escapeHtml(occ) : ' — Kosong'}</option>`;
     }
@@ -597,7 +607,10 @@
             <td><span class="badge ${badgeCls}">${escapeHtml(a.status)}</span></td>
             <td>${escapeHtml(a.time || '-')}</td>
             <td>
-              <button class="btn btn-danger-soft btn-xs" type="button" data-delete-att="${escapeHtml(a.id)}">Padam</button>
+              <div class="btn-group">
+                <button class="btn btn-soft btn-xs" type="button" data-edit-att="${escapeHtml(a.id)}">Sunting</button>
+                <button class="btn btn-danger-soft btn-xs" type="button" data-delete-att="${escapeHtml(a.id)}">Padam</button>
+              </div>
             </td>
           </tr>`;
       })
@@ -640,11 +653,15 @@
             </div>
             <div class="feedback-foot">
               <span>Oleh: <strong>${escapeHtml(f.author)}</strong><br/>Tindakan: ${escapeHtml(f.pic || '-')}</span>
-              <select class="input-select" data-fb-status="${escapeHtml(f.id)}" aria-label="Tukar status maklumbalas">
-                <option value="Baru" ${f.status === 'Baru' ? 'selected' : ''}>Baru</option>
-                <option value="Dalam Tindakan" ${f.status === 'Dalam Tindakan' ? 'selected' : ''}>Dalam Tindakan</option>
-                <option value="Selesai" ${f.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
-              </select>
+              <div class="btn-group" style="align-items:center">
+                <select class="input-select" data-fb-status="${escapeHtml(f.id)}" aria-label="Tukar status maklumbalas">
+                  <option value="Baru" ${f.status === 'Baru' ? 'selected' : ''}>Baru</option>
+                  <option value="Dalam Tindakan" ${f.status === 'Dalam Tindakan' ? 'selected' : ''}>Dalam Tindakan</option>
+                  <option value="Selesai" ${f.status === 'Selesai' ? 'selected' : ''}>Selesai</option>
+                </select>
+                <button class="btn btn-soft btn-xs" type="button" data-edit-fb="${escapeHtml(f.id)}">Sunting</button>
+                <button class="btn btn-danger-soft btn-xs" type="button" data-delete-fb="${escapeHtml(f.id)}">&times;</button>
+              </div>
             </div>
           </article>`;
       })
@@ -691,7 +708,11 @@
               <p class="card-sub">${escapeHtml(p.desc)}</p>
               <div class="proposal-meta">
                 <span>Dicadang oleh <strong>${escapeHtml(p.author)}</strong></span>
-                <span class="badge ${stCls}">${escapeHtml(p.status)}</span>
+                <div class="btn-group" style="align-items:center">
+                  <span class="badge ${stCls}">${escapeHtml(p.status)}</span>
+                  <button class="btn btn-soft btn-xs" type="button" data-edit-prop="${escapeHtml(p.id)}">Sunting</button>
+                  <button class="btn btn-danger-soft btn-xs" type="button" data-delete-prop="${escapeHtml(p.id)}">&times;</button>
+                </div>
               </div>
             </div>
           </article>`;
@@ -743,7 +764,11 @@
             <p>${escapeHtml(c.text)}</p>
             <div class="comment-actions">
               <div class="reaction-strip">${reacts}</div>
-              <button class="btn btn-xs btn-soft" type="button" data-pin-comment="${escapeHtml(c.id)}">${c.pinned ? 'Nyahsemat' : 'Semat'}</button>
+              <div class="btn-group">
+                <button class="btn btn-xs btn-soft" type="button" data-pin-comment="${escapeHtml(c.id)}">${c.pinned ? 'Nyahsemat' : 'Semat'}</button>
+                <button class="btn btn-xs btn-soft" type="button" data-edit-comment="${escapeHtml(c.id)}">Sunting</button>
+                <button class="btn btn-xs btn-danger-soft" type="button" data-delete-comment="${escapeHtml(c.id)}">&times;</button>
+              </div>
             </div>
           </div>`;
       })
@@ -1110,11 +1135,13 @@
 
     $('#minutes-list').addEventListener('click', (e) => {
       const prevBtn = e.target.closest('[data-preview-minit]');
+      const editBtn = e.target.closest('[data-edit-minit]');
       const dlBtn = e.target.closest('[data-download-minit]');
       const verBtn = e.target.closest('[data-verify-minit]');
       const delBtn = e.target.closest('[data-delete-minit]');
 
       if (prevBtn) openMinutePreview(prevBtn.dataset.previewMinit);
+      if (editBtn) openEditItemModal('minit', editBtn.dataset.editMinit);
       if (dlBtn) downloadMinute(dlBtn.dataset.downloadMinit);
       if (verBtn) {
         const id = verBtn.dataset.verifyMinit;
@@ -1174,7 +1201,8 @@
           if (seatChoice !== 'auto') {
             assignedSeat = Number(seatChoice);
           } else {
-            for (let s = 1; s <= Store.TOTAL_U_SEATS; s++) {
+            const maxSeats = Store.getTotalUSeats(draft);
+            for (let s = 1; s <= maxSeats; s++) {
               if (!taken.has(s)) {
                 assignedSeat = s;
                 break;
@@ -1210,6 +1238,23 @@
     $('#att-filter').addEventListener('change', () => renderAttendanceTable(Store.getState()));
 
     $('#attendance-table-body').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-att]');
+      if (editBtn) {
+        const id = editBtn.dataset.editAtt;
+        const a = Store.getState().attendance.find((x) => x.id === id);
+        if (!a) return;
+        $('#att-name').value = a.name;
+        const unitSel = $('#att-unit');
+        if (Array.from(unitSel.options).some((o) => o.value === a.unit)) unitSel.value = a.unit;
+        $('#att-role').value = a.role || '';
+        if (a.status && a.status !== 'Belum Sah') $('#att-status').value = a.status;
+        $('#att-seat').value = a.seat ? String(a.seat) : 'auto';
+        $('#att-note').value = a.note || '';
+        $('#att-name').focus();
+        showToast(`Butiran ${a.name} dimuatkan untuk disunting.`);
+        return;
+      }
+
       const btn = e.target.closest('[data-delete-att]');
       if (!btn) return;
       const id = btn.dataset.deleteAtt;
@@ -1265,6 +1310,22 @@
     $('#fb-filter-category').addEventListener('change', () => renderFeedbackList(Store.getState()));
 
     $('#feedback-list').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-fb]');
+      if (editBtn) {
+        openEditItemModal('feedback', editBtn.dataset.editFb);
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-fb]');
+      if (delBtn) {
+        if (confirm('Padam rekod maklumbalas ini?')) {
+          const id = delBtn.dataset.deleteFb;
+          Store.commit((draft) => {
+            draft.feedbacks = draft.feedbacks.filter((f) => f.id !== id);
+          });
+          showToast('Maklumbalas dipadam.');
+        }
+        return;
+      }
       const saveBtn = e.target.closest('[data-save-fb-resp]');
       if (!saveBtn) return;
       const id = saveBtn.dataset.saveFbResp;
@@ -1318,6 +1379,22 @@
     $('#prop-sort').addEventListener('change', () => renderProposalsList(Store.getState()));
 
     $('#proposals-list').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-prop]');
+      if (editBtn) {
+        openEditItemModal('proposal', editBtn.dataset.editProp);
+        return;
+      }
+      const delBtn = e.target.closest('[data-delete-prop]');
+      if (delBtn) {
+        if (confirm('Padam cadangan ini?')) {
+          const id = delBtn.dataset.deleteProp;
+          Store.commit((draft) => {
+            draft.proposals = draft.proposals.filter((p) => p.id !== id);
+          });
+          showToast('Cadangan dipadam.');
+        }
+        return;
+      }
       const voteBtn = e.target.closest('[data-vote-prop]');
       if (!voteBtn) return;
       const id = voteBtn.dataset.voteProp;
@@ -1390,6 +1467,22 @@
             x.pinned = x.id === id ? nextPin : false;
           });
         });
+        return;
+      }
+
+      const editComBtn = e.target.closest('[data-edit-comment]');
+      if (editComBtn) {
+        openEditItemModal('comment', editComBtn.dataset.editComment);
+        return;
+      }
+
+      const delComBtn = e.target.closest('[data-delete-comment]');
+      if (delComBtn) {
+        const id = delComBtn.dataset.deleteComment;
+        Store.commit((draft) => {
+          draft.comments = draft.comments.filter((x) => x.id !== id);
+        });
+        showToast('Komen dipadam.');
       }
     });
 
@@ -1565,6 +1658,261 @@
       downloadQrPoster(Store.getState());
     });
 
+    // Modals: Susunan Kerusi Meja Bentuk-U
+    function renderSeatingModalGrid(left, bottom, right, overrideMap) {
+      const st = Store.getState();
+      const total = left + bottom + right;
+      const bySeat = new Map();
+      if (overrideMap) {
+        overrideMap.forEach((attId, seatNum) => bySeat.set(seatNum, attId));
+      } else {
+        st.attendance.forEach((a) => {
+          if (a.status === 'Hadir Fizikal' && a.seat) {
+            bySeat.set(Number(a.seat), a.id);
+          }
+        });
+      }
+
+      const listEl = $('#seating-assign-list');
+      let html = '';
+      for (let i = 1; i <= total; i++) {
+        const wing = i <= left ? 'Kiri' : i <= left + bottom ? 'Hadapan' : 'Kanan';
+        const selectedId = bySeat.get(i) || '';
+        const options = ['<option value="">-- Kerusi Kosong --</option>']
+          .concat(
+            st.attendance.map(
+              (a) =>
+                `<option value="${escapeHtml(a.id)}" ${a.id === selectedId ? 'selected' : ''}>${escapeHtml(a.name)} (${escapeHtml(a.unit)})</option>`
+            )
+          )
+          .join('');
+        html += `
+          <div class="seating-slot-row">
+            <span class="seating-slot-badge">#${i} (${wing})</span>
+            <select data-seat-slot="${i}" aria-label="Peserta kerusi ${i}">${options}</select>
+          </div>`;
+      }
+      listEl.innerHTML = html;
+    }
+
+    function refreshSeatingSlotsFromInputs() {
+      const left = Math.max(1, Math.min(15, Number($('#seat-count-left').value) || 9));
+      const bottom = Math.max(1, Math.min(10, Number($('#seat-count-bottom').value) || 4));
+      const right = Math.max(1, Math.min(15, Number($('#seat-count-right').value) || 9));
+      const currentMap = new Map();
+      $$('#seating-assign-list select[data-seat-slot]').forEach((sel) => {
+        if (sel.value) currentMap.set(Number(sel.dataset.seatSlot), sel.value);
+      });
+      renderSeatingModalGrid(left, bottom, right, currentMap);
+    }
+
+    $('#btn-edit-seating').addEventListener('click', () => {
+      const layout = Store.getSeatLayout(Store.getState());
+      $('#seat-count-left').value = layout.left;
+      $('#seat-count-bottom').value = layout.bottom;
+      $('#seat-count-right').value = layout.right;
+      renderSeatingModalGrid(layout.left, layout.bottom, layout.right);
+      $('#modal-seating').hidden = false;
+    });
+    $('#btn-close-seating').addEventListener('click', () => {
+      $('#modal-seating').hidden = true;
+    });
+    ['#seat-count-left', '#seat-count-bottom', '#seat-count-right'].forEach((id) => {
+      $(id).addEventListener('change', refreshSeatingSlotsFromInputs);
+    });
+    $('#btn-auto-seat-all').addEventListener('click', () => {
+      const left = Math.max(1, Math.min(15, Number($('#seat-count-left').value) || 9));
+      const bottom = Math.max(1, Math.min(10, Number($('#seat-count-bottom').value) || 4));
+      const right = Math.max(1, Math.min(15, Number($('#seat-count-right').value) || 9));
+      const total = left + bottom + right;
+      const physical = Store.getState().attendance.filter((a) => a.status === 'Hadir Fizikal');
+      const autoMap = new Map();
+      physical.slice(0, total).forEach((a, idx) => autoMap.set(idx + 1, a.id));
+      renderSeatingModalGrid(left, bottom, right, autoMap);
+      showToast('Peserta hadir fizikal disusun secara automatik.');
+    });
+    $('#form-seating').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const left = Math.max(1, Math.min(15, Number($('#seat-count-left').value) || 9));
+      const bottom = Math.max(1, Math.min(10, Number($('#seat-count-bottom').value) || 4));
+      const right = Math.max(1, Math.min(15, Number($('#seat-count-right').value) || 9));
+
+      const assignedByAttId = new Map();
+      $$('#seating-assign-list select[data-seat-slot]').forEach((sel) => {
+        if (sel.value) {
+          assignedByAttId.set(sel.value, Number(sel.dataset.seatSlot));
+        }
+      });
+
+      Store.commit((draft) => {
+        draft.meeting.seatLayout = { left, bottom, right };
+        draft.attendance.forEach((a) => {
+          if (assignedByAttId.has(a.id)) {
+            a.seat = assignedByAttId.get(a.id);
+            a.status = 'Hadir Fizikal';
+            if (!a.time || a.time === '-') a.time = nowTimeStr();
+          } else if (a.status === 'Hadir Fizikal') {
+            a.seat = null;
+          }
+        });
+      });
+      $('#modal-seating').hidden = true;
+      showToast('Susunan kerusi Meja Bentuk-U dikemas kini.');
+    });
+
+    // Modals: Sunting Intipati Item (Minit, Maklumbalas, Cadangan, Komen)
+    function openEditItemModal(type, id) {
+      const st = Store.getState();
+      const fieldsEl = $('#edit-item-fields');
+      editingItemContext = { type, id };
+
+      if (type === 'minit') {
+        const m = st.minutes.find((x) => x.id === id);
+        if (!m) return;
+        $('#edit-item-modal-title').textContent = 'Sunting Rekod Minit Mesyuarat';
+        fieldsEl.innerHTML = `
+          <label class="field"><span>Tajuk Minit *</span><input type="text" id="ei-title" value="${escapeHtml(m.title)}" required /></label>
+          <div class="form-row-2">
+            <label class="field"><span>Bilangan / Siri *</span><input type="text" id="ei-siri" value="${escapeHtml(m.siri)}" required /></label>
+            <label class="field"><span>Tarikh *</span><input type="date" id="ei-date" value="${escapeHtml(m.date)}" required /></label>
+          </div>
+          <div class="form-row-2">
+            <label class="field"><span>Disediakan Oleh</span><input type="text" id="ei-author" value="${escapeHtml(m.author)}" required /></label>
+            <label class="field"><span>Status</span>
+              <select id="ei-status">
+                <option value="Untuk Semakan" ${m.status === 'Untuk Semakan' ? 'selected' : ''}>Untuk Semakan</option>
+                <option value="Draf" ${m.status === 'Draf' ? 'selected' : ''}>Draf</option>
+                <option value="Disahkan" ${m.status === 'Disahkan' ? 'selected' : ''}>Disahkan</option>
+              </select>
+            </label>
+          </div>
+          <label class="field"><span>Ringkasan Keputusan</span><textarea id="ei-summary" rows="3">${escapeHtml(m.summary || '')}</textarea></label>
+          ${!m.hasStoredBlob ? `<label class="field"><span>Kandungan Teks Minit</span><textarea id="ei-content" rows="6">${escapeHtml(m.sampleContent || '')}</textarea></label>` : ''}
+        `;
+      } else if (type === 'feedback') {
+        const f = st.feedbacks.find((x) => x.id === id);
+        if (!f) return;
+        $('#edit-item-modal-title').textContent = 'Sunting Perkara & Maklumbalas';
+        fieldsEl.innerHTML = `
+          <label class="field"><span>Tajuk Perkara *</span><input type="text" id="ei-title" value="${escapeHtml(f.title)}" required /></label>
+          <div class="form-row-2">
+            <label class="field"><span>Rujukan Minit</span><input type="text" id="ei-ref" value="${escapeHtml(f.ref || '')}" /></label>
+            <label class="field"><span>Kategori</span>
+              <select id="ei-category">
+                <option value="Laporan Tindakan" ${f.category === 'Laporan Tindakan' ? 'selected' : ''}>Laporan Tindakan</option>
+                <option value="Maklumbalas Minit" ${f.category === 'Maklumbalas Minit' ? 'selected' : ''}>Maklumbalas Minit</option>
+                <option value="Isu Berbangkit" ${f.category === 'Isu Berbangkit' ? 'selected' : ''}>Isu Berbangkit</option>
+                <option value="Pembetulan Minit" ${f.category === 'Pembetulan Minit' ? 'selected' : ''}>Pembetulan Minit</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-row-3">
+            <label class="field"><span>Dikemukakan Oleh</span><input type="text" id="ei-author" value="${escapeHtml(f.author)}" required /></label>
+            <label class="field"><span>Tindakan (PIC)</span><input type="text" id="ei-pic" value="${escapeHtml(f.pic || '')}" /></label>
+            <label class="field"><span>Keutamaan</span>
+              <select id="ei-priority">
+                <option value="Tinggi" ${f.priority === 'Tinggi' ? 'selected' : ''}>Tinggi</option>
+                <option value="Sederhana" ${f.priority === 'Sederhana' ? 'selected' : ''}>Sederhana</option>
+                <option value="Rendah" ${f.priority === 'Rendah' ? 'selected' : ''}>Rendah</option>
+              </select>
+            </label>
+          </div>
+          <label class="field"><span>Minit / Keputusan Mesyuarat *</span><textarea id="ei-detail" rows="3" required>${escapeHtml(f.detail)}</textarea></label>
+          <label class="field"><span>Maklum Balas PIC</span><textarea id="ei-response" rows="2">${escapeHtml(f.picResponse || '')}</textarea></label>
+        `;
+      } else if (type === 'proposal') {
+        const p = st.proposals.find((x) => x.id === id);
+        if (!p) return;
+        $('#edit-item-modal-title').textContent = 'Sunting Cadangan Peserta';
+        fieldsEl.innerHTML = `
+          <label class="field"><span>Tajuk Cadangan *</span><input type="text" id="ei-title" value="${escapeHtml(p.title)}" required /></label>
+          <div class="form-row-2">
+            <label class="field"><span>Kategori</span>
+              <select id="ei-category">
+                <option value="Operasi" ${p.category === 'Operasi' ? 'selected' : ''}>Operasi</option>
+                <option value="Polisi & Tatacara" ${p.category === 'Polisi & Tatacara' ? 'selected' : ''}>Polisi &amp; Tatacara</option>
+                <option value="Teknologi & Digital" ${p.category === 'Teknologi & Digital' ? 'selected' : ''}>Teknologi &amp; Digital</option>
+                <option value="Kebajikan Staf" ${p.category === 'Kebajikan Staf' ? 'selected' : ''}>Kebajikan Staf</option>
+              </select>
+            </label>
+            <label class="field"><span>Pencadang</span><input type="text" id="ei-author" value="${escapeHtml(p.author)}" required /></label>
+          </div>
+          <label class="field"><span>Huraian Cadangan *</span><textarea id="ei-desc" rows="3" required>${escapeHtml(p.desc)}</textarea></label>
+        `;
+      } else if (type === 'comment') {
+        const c = st.comments.find((x) => x.id === id);
+        if (!c) return;
+        $('#edit-item-modal-title').textContent = 'Sunting Komen Live';
+        fieldsEl.innerHTML = `
+          <div class="form-row-2">
+            <label class="field"><span>Nama Peserta</span><input type="text" id="ei-author" value="${escapeHtml(c.author)}" required /></label>
+            <label class="field"><span>Tag</span>
+              <select id="ei-tag">
+                <option value="Komen" ${c.tag === 'Komen' ? 'selected' : ''}>Komen</option>
+                <option value="Soalan" ${c.tag === 'Soalan' ? 'selected' : ''}>Soalan</option>
+                <option value="Sokongan" ${c.tag === 'Sokongan' ? 'selected' : ''}>Sokongan</option>
+                <option value="Tindakan" ${c.tag === 'Tindakan' ? 'selected' : ''}>Tindakan</option>
+              </select>
+            </label>
+          </div>
+          <label class="field"><span>Teks Komen *</span><textarea id="ei-text" rows="3" required>${escapeHtml(c.text)}</textarea></label>
+        `;
+      }
+      $('#modal-edit-item').hidden = false;
+    }
+
+    $('#btn-close-edit-item').addEventListener('click', () => {
+      $('#modal-edit-item').hidden = true;
+    });
+
+    $('#form-edit-item').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!editingItemContext) return;
+      const { type, id } = editingItemContext;
+
+      Store.commit((draft) => {
+        if (type === 'minit') {
+          const m = draft.minutes.find((x) => x.id === id);
+          if (!m) return;
+          m.title = $('#ei-title').value.trim();
+          m.siri = $('#ei-siri').value.trim();
+          m.date = $('#ei-date').value;
+          m.author = $('#ei-author').value.trim();
+          m.status = $('#ei-status').value;
+          m.summary = $('#ei-summary').value.trim();
+          const contentEl = $('#ei-content');
+          if (contentEl) m.sampleContent = contentEl.value;
+        } else if (type === 'feedback') {
+          const f = draft.feedbacks.find((x) => x.id === id);
+          if (!f) return;
+          f.title = $('#ei-title').value.trim();
+          f.ref = $('#ei-ref').value.trim();
+          f.category = $('#ei-category').value;
+          f.author = $('#ei-author').value.trim();
+          f.pic = $('#ei-pic').value.trim();
+          f.priority = $('#ei-priority').value;
+          f.detail = $('#ei-detail').value.trim();
+          f.picResponse = $('#ei-response').value.trim();
+        } else if (type === 'proposal') {
+          const p = draft.proposals.find((x) => x.id === id);
+          if (!p) return;
+          p.title = $('#ei-title').value.trim();
+          p.category = $('#ei-category').value;
+          p.author = $('#ei-author').value.trim();
+          p.desc = $('#ei-desc').value.trim();
+        } else if (type === 'comment') {
+          const c = draft.comments.find((x) => x.id === id);
+          if (!c) return;
+          c.author = $('#ei-author').value.trim();
+          c.tag = $('#ei-tag').value;
+          c.text = $('#ei-text').value.trim();
+        }
+      });
+
+      $('#modal-edit-item').hidden = true;
+      showToast('Perubahan intipati disimpan secara live.');
+    });
+
     // Modals: Tetapan & Eksport JSON
     $('#btn-open-settings').addEventListener('click', () => {
       $('#modal-settings').hidden = false;
@@ -1610,7 +1958,7 @@
     // Tutup modal dengan kekunci Esc atau klik di luar dialog
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['#modal-projector', '#modal-preview', '#modal-profile', '#modal-meeting-info', '#modal-meetings', '#modal-qr', '#modal-settings'].forEach((id) => {
+        ['#modal-projector', '#modal-preview', '#modal-profile', '#modal-meeting-info', '#modal-meetings', '#modal-seating', '#modal-edit-item', '#modal-qr', '#modal-settings'].forEach((id) => {
           const el = $(id);
           if (el && !el.hidden) el.hidden = true;
         });
