@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Mesyuarat Jabatan — Papan Pemuka & Kolaborasi Live</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Bar Navigasi Utama (Studio Gallery Header) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="4" width="30" height="10" rx="2.5" fill="#3C2F80"/>
+            <rect x="6" y="6.5" width="14" height="5" rx="1" fill="#F2A92C"/>
+            <path d="M8 17V27C8 29.2091 9.79086 31 12 31H24C26.2091 31 28 29.2091 28 27V17" stroke="#C88D55" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Portal Mesyuarat Jabatan</span>
+          <span class="brand-sub">Bilik Persidangan &bull; Kolaborasi Live</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Navigasi Utama">
+        <button class="nav-tab active" data-tab="dashboard" type="button">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="2.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="11" y="2.5" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="11" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/><rect x="11" y="11" width="6.5" height="6.5" rx="1.5" stroke="currentColor" stroke-width="1.6"/></svg>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-tab" data-tab="minit" type="button">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M6 2.5H11.5L15.5 6.5V16.5C15.5 17.0523 15.0523 17.5 14.5 17.5H6C5.44772 17.5 5 17.0523 5 16.5V3.5C5 2.94772 5.44772 2.5 6 2.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M11 2.5V7H15.5" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 10.5H13M7.5 13.5H11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Minit Mesyuarat</span>
+          <span class="nav-badge" id="badge-minit">0</span>
+        </button>
+        <button class="nav-tab" data-tab="kehadiran" type="button">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="8" cy="6.5" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 16.5C2.5 13.7386 4.96243 11.5 8 11.5C11.0376 11.5 13.5 13.7386 13.5 16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 8.5L15.7 10.2L18.5 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Kehadiran</span>
+          <span class="nav-badge" id="badge-kehadiran">0</span>
+        </button>
+        <button class="nav-tab" data-tab="maklumbalas" type="button">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M3.5 4.5H16.5V13.5H8L4.5 16.5V13.5H3.5V4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M6.5 8H13.5M6.5 10.8H10.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Maklumbalas</span>
+          <span class="nav-badge" id="badge-maklumbalas">0</span>
+        </button>
+        <button class="nav-tab" data-tab="live" type="button">
+          <svg viewBox="0 0 20 20" fill="none"><path d="M10 3L11.8 7.2L16.5 7.7L12.9 10.8L14 15.4L10 12.9L6 15.4L7.1 10.8L3.5 7.7L8.2 7.2L10 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+          <span>Cadangan &amp; Live</span>
+          <span class="nav-badge live-dot-badge" id="badge-live">0</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn-profile" id="btn-open-profile" type="button" title="Tukar identiti peserta atau peranan">
+          <span class="avatar-dot" id="current-user-initials">AZ</span>
+          <span class="profile-meta">
+            <strong id="current-user-name">Aiman Zaki</strong>
+            <small id="current-user-role">Pengerusi</small>
+          </span>
+        </button>
+        <button class="btn btn-projector" id="btn-projector-mode" type="button" title="Buka Paparan Skrin Projektor">
+          <svg viewBox="0 0 20 20" fill="none"><rect x="2.5" y="3.5" width="15" height="10" rx="1.8" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 16.5H13.5M10 13.5V16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <span>Mod Projektor</span>
+        </button>
+        <button class="btn btn-icon" id="btn-open-settings" type="button" aria-label="Tetapan dan Eksport Data" title="Tetapan &amp; Eksport">
+          <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="2.5" stroke="currentColor" stroke-width="1.6"/><path d="M10 2.5V4.2M10 15.8V17.5M2.5 10H4.2M15.8 10H17.5M4.7 4.7L5.9 5.9M14.1 14.1L15.3 15.3M15.3 4.7L14.1 5.9M5.9 14.1L4.7 15.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- Banner Mesyuarat Aktif (Gaya Poster Skrin Projektor Indigo + Amber & Kemasan Kayu Oak) -->
+    <section class="meeting-hero" aria-label="Maklumat Mesyuarat Semasa">
+      <div class="hero-main">
+        <div class="hero-badges">
+          <span class="live-pill">
+            <span class="pulse-dot"></span>
+            <span id="hero-status-text">MESYUARAT LIVE</span>
+          </span>
+          <span class="sync-pill" id="sync-status-pill" title="Sinkronisasi masa nyata merentasi tab &amp; pelayan">
+            <span class="sync-dot"></span>
+            <span id="sync-status-label">Sinkronisasi Langsung Aktif</span>
+          </span>
+          <span class="siri-pill" id="hero-siri">Bil. 4 / 2026</span>
+        </div>
+        <h1 id="hero-title">Mesyuarat Pengurusan &amp; Operasi Jabatan</h1>
+        <div class="hero-meta-grid">
+          <div class="meta-item">
+            <span class="meta-label">Tarikh &amp; Masa</span>
+            <strong id="hero-datetime">17 Disember 2026 &bull; 9:30 Pagi</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Lokasi</span>
+            <strong id="hero-location">Bilik Persidangan Utama (Meja U-Studio)</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Pengerusi</span>
+            <strong id="hero-chair">Pn. Nurul Huda binti Razak</strong>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">Setiausaha</span>
+            <strong id="hero-secretary">En. Aiman Zaki bin Roslan</strong>
+          </div>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="projector-preview-card">
+          <div class="projector-eyebrow">AGENDA SEDANG DIBINCANG</div>
+          <div class="projector-current-agenda" id="hero-active-agenda">Agenda 2: Semakan Minit Bil. 3/2026 &amp; Maklumbalas Tindakan</div>
+          <div class="hero-actions-row">
+            <button class="btn btn-amber btn-sm" id="btn-quick-checkin" type="button">Sahkan Kehadiran</button>
+            <button class="btn btn-ghost-light btn-sm" id="btn-open-qr" type="button">QR Kehadiran</button>
+            <button class="btn btn-ghost-light btn-sm" id="btn-edit-meeting" type="button">Sunting Info</button>
+            <button class="btn btn-ghost-light btn-sm" id="btn-manage-meetings" type="button">Tukar / Mesyuarat Baharu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section class="tab-panel active" id="tab-dashboard">
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Pengesahan Kehadiran</span>
+            <span class="kpi-icon kpi-icon-indigo">
+              <svg viewBox="0 0 20 20" fill="none"><circle cx="8" cy="6.5" r="3" stroke="currentColor" stroke-width="1.6"/><path d="M2.5 16.5C2.5 13.7 5 11.5 8 11.5C11 11.5 13.5 13.7 13.5 16.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M14 8.5L15.7 10.2L18.5 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpi-attendance-count">0 / 0</strong>
+            <span class="kpi-delta positive" id="kpi-quorum-pct">0% Kuorum</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="kpi-quorum-bar" style="width: 0%"></div>
+          </div>
+          <p class="kpi-foot" id="kpi-attendance-sub">0 fizikal &bull; 0 dalam talian</p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Minit Mesyuarat</span>
+            <span class="kpi-icon kpi-icon-oak">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M6 2.5H11.5L15.5 6.5V16.5C15.5 17.1 15.1 17.5 14.5 17.5H6C5.4 17.5 5 17.1 5 16.5V3.5C5 2.9 5.4 2.5 6 2.5Z" stroke="currentColor" stroke-width="1.6"/><path d="M11 2.5V7H15.5" stroke="currentColor" stroke-width="1.6"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpi-minutes-count">0</strong>
+            <span class="kpi-delta neutral" id="kpi-minutes-verified">0 Disahkan</span>
+          </div>
+          <p class="kpi-foot" id="kpi-minutes-latest">Tiada fail dimuat naik lagi</p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Maklumbalas &amp; Tindakan</span>
+            <span class="kpi-icon kpi-icon-amber">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M3.5 4.5H16.5V13.5H8L4.5 16.5V13.5H3.5V4.5Z" stroke="currentColor" stroke-width="1.6"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpi-feedback-count">0</strong>
+            <span class="kpi-delta positive" id="kpi-feedback-done">0 Selesai</span>
+          </div>
+          <p class="kpi-foot" id="kpi-feedback-sub">0 dalam tindakan &bull; 0 baru</p>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-top">
+            <span class="kpi-label">Cadangan &amp; Komen Live</span>
+            <span class="kpi-icon kpi-icon-sage">
+              <svg viewBox="0 0 20 20" fill="none"><path d="M10 3L11.8 7.2L16.5 7.7L12.9 10.8L14 15.4L10 12.9L6 15.4L7.1 10.8L3.5 7.7L8.2 7.2L10 3Z" stroke="currentColor" stroke-width="1.6"/></svg>
+            </span>
+          </div>
+          <div class="kpi-value-row">
+            <strong class="kpi-value" id="kpi-live-count">0</strong>
+            <span class="kpi-delta amber" id="kpi-votes-count">0 Undian</span>
+          </div>
+          <p class="kpi-foot" id="kpi-live-sub">0 cadangan &bull; 0 komen langsung</p>
+        </article>
+      </div>
+
+      <!-- Pelan Bilik Mesyuarat Bentuk-U + Papan Putih & Skrin Projektor (Mengikut Foto Rujukan) -->
+      <div class="dashboard-studio-grid">
+        <section class="studio-card room-map-card">
+          <div class="card-header">
+            <div>
+              <h2>Pelan Bilik Mesyuarat Bentuk-U (Live)</h2>
+              <p class="card-sub">Kedudukan peserta secara langsung di meja kayu oak seperti susun atur bilik mesyuarat. Klik mana-mana kerusi untuk semak atau daftar masuk.</p>
+            </div>
+            <div class="legend-pills">
+              <span class="legend-item"><i class="dot dot-present"></i> Hadir Fizikal</span>
+              <span class="legend-item"><i class="dot dot-online"></i> Dalam Talian</span>
+              <span class="legend-item"><i class="dot dot-absent"></i> Tidak Hadir</span>
+              <span class="legend-item"><i class="dot dot-pending"></i> Kosong / Belum Sah</span>
+            </div>
+          </div>
+
+          <div class="room-floorplan">
+            <!-- Whiteboard di kiri (seperti dalam foto) -->
+            <div class="room-whiteboard" id="room-whiteboard-widget" title="Klik untuk ke Papan Cadangan &amp; Komen Live">
+              <div class="wb-header">
+                <span class="wb-title">PAPAN PUTIH LIVE</span>
+                <span class="wb-markers" aria-hidden="true">
+                  <i class="mk mk-blue"></i><i class="mk mk-green"></i><i class="mk mk-red"></i><i class="mk mk-dark"></i>
+                </span>
+              </div>
+              <div class="wb-cols">
+                <div>
+                  <strong>Maklumbalas</strong>
+                  <span id="wb-feedback-num">0 item</span>
+                </div>
+                <div>
+                  <strong>Cadangan</strong>
+                  <span id="wb-proposal-num">0 idea</span>
+                </div>
+                <div>
+                  <strong>Komen Live</strong>
+                  <span id="wb-comment-num">0 mesej</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Skrin Projektor & Pengerusi di hadapan -->
+            <div class="room-front-area">
+              <div class="room-projector-screen" id="room-projector-trigger" role="button" tabindex="0">
+                <div class="proj-screen-inner">
+                  <span class="proj-tag">SKRIN PROJEKTOR UTAMA</span>
+                  <strong id="proj-mini-title">Mesyuarat Pengurusan Jabatan</strong>
+                  <small id="proj-mini-agenda">Klik untuk buka Mod Pembentangan</small>
+                </div>
+              </div>
+              <div class="presenter-spot">
+                <span class="presenter-avatar">P</span>
+                <div>
+                  <small>Pengerusi / Pembentang</small>
+                  <strong id="room-presenter-name">Pn. Nurul Huda</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Meja Oak Bentuk-U dengan kerusi interaktif -->
+            <div class="u-table-arena" id="u-table-arena">
+              <!-- Dijana secara dinamik oleh app.js -->
+            </div>
+
+            <!-- Peserta Dalam Talian -->
+            <div class="online-strip">
+              <div class="online-strip-label">Sertai Secara Dalam Talian:</div>
+              <div class="online-chips" id="online-attendees-chips"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Panel Kanan: Agenda & Carta -->
+        <div class="dashboard-right-col">
+          <section class="studio-card">
+            <div class="card-header compact">
+              <div>
+                <h2>Agenda Mesyuarat</h2>
+                <p class="card-sub">Tandakan agenda semasa untuk paparan projektor</p>
+              </div>
+              <button class="btn btn-soft btn-xs" id="btn-add-agenda" type="button">+ Agenda</button>
+            </div>
+            <ul class="agenda-list" id="dashboard-agenda-list"></ul>
+          </section>
+
+          <section class="studio-card">
+            <div class="card-header compact">
+              <div>
+                <h2>Pecahan Kehadiran</h2>
+                <p class="card-sub">Status kuorum semasa jabatan</p>
+              </div>
+            </div>
+            <div class="chart-donut-wrap" id="chart-attendance-donut"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Baris Bawah Dashboard: Carta Bar + Sorotan Live -->
+      <div class="dashboard-bottom-grid">
+        <section class="studio-card">
+          <div class="card-header compact">
+            <div>
+              <h2>Status Maklumbalas &amp; Cadangan</h2>
+              <p class="card-sub">Ringkasan tindakan susulan dan kategori cadangan</p>
+            </div>
+          </div>
+          <div class="chart-bar-wrap" id="chart-status-bars"></div>
+        </section>
+
+        <section class="studio-card">
+          <div class="card-header compact">
+            <div>
+              <h2>Sorotan Komen &amp; Cadangan Terkini</h2>
+              <p class="card-sub">Kemas kini secara langsung daripada peserta</p>
+            </div>
+            <button class="btn btn-soft btn-xs" data-jump-tab="live" type="button">Buka Aliran Live &rarr;</button>
+          </div>
+          <div class="highlight-feed" id="dashboard-live-highlights"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: MINIT MESYUARAT ==================== -->
+    <section class="tab-panel" id="tab-minit">
+      <div class="two-col-layout">
+        <section class="studio-card form-card">
+          <div class="card-header">
+            <div>
+              <h2>Muat Naik Minit Mesyuarat</h2>
+              <p class="card-sub">Sokong fail PDF, DOCX, DOC, TXT, MD atau imbasan PNG/JPG. Fail disimpan setempat dalam pelayar untuk pratonton &amp; muat turun.</p>
+            </div>
+          </div>
+
+          <form id="form-upload-minit" class="stack-form">
+            <div class="dropzone" id="minit-dropzone" tabindex="0" role="button" aria-label="Pilih atau seret fail minit mesyuarat">
+              <input type="file" id="minit-file-input" accept=".pdf,.doc,.docx,.txt,.md,.png,.jpg,.jpeg" hidden />
+              <div class="dropzone-icon">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 16V4M12 4L7.5 8.5M12 4L16.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16.5V18.5C4 19.6 4.9 20.5 6 20.5H18C19.1 20.5 20 19.6 20 18.5V16.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </div>
+              <strong id="dropzone-filename">Seret &amp; lepas fail minit di sini atau klik untuk pilih fail</strong>
+              <span id="dropzone-filemeta">Maksimum 15MB &bull; PDF, DOCX, TXT, JPG, PNG</span>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Tajuk Minit Mesyuarat *</span>
+                <input type="text" id="minit-title" placeholder="cth. Minit Mesyuarat Pengurusan Jabatan Bil. 4/2026" required />
+              </label>
+              <label class="field">
+                <span>Bilangan / Siri *</span>
+                <input type="text" id="minit-siri" placeholder="cth. Bil. 4/2026" required />
+              </label>
+            </div>
+
+            <div class="form-row-3">
+              <label class="field">
+                <span>Tarikh Mesyuarat *</span>
+                <input type="date" id="minit-date" required />
+              </label>
+              <label class="field">
+                <span>Disediakan Oleh</span>
+                <input type="text" id="minit-author" placeholder="Nama Setiausaha" required />
+              </label>
+              <label class="field">
+                <span>Status Pengesahan</span>
+                <select id="minit-status">
+                  <option value="Untuk Semakan">Untuk Semakan</option>
+                  <option value="Draf">Draf</option>
+                  <option value="Disahkan">Disahkan</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Ringkasan Keputusan / Nota Penting</span>
+              <textarea id="minit-summary" rows="3" placeholder="Catatkan keputusan utama atau perkara berbangkit daripada minit ini..."></textarea>
+            </label>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Muat Naik &amp; Simpan Minit</button>
+              <button class="btn btn-soft" type="reset" id="btn-reset-minit">Set Semula</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="studio-card">
+          <div class="card-header">
+            <div>
+              <h2>Arkib Minit Mesyuarat</h2>
+              <p class="card-sub">Semak, sahkan, pratonton atau muat turun rekod minit jabatan</p>
+            </div>
+            <div class="filter-bar">
+              <input type="search" id="minit-search" class="input-search" placeholder="Cari tajuk / siri..." />
+              <select id="minit-filter-status" class="input-select">
+                <option value="all">Semua Status</option>
+                <option value="Disahkan">Disahkan</option>
+                <option value="Untuk Semakan">Untuk Semakan</option>
+                <option value="Draf">Draf</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="minutes-list" id="minutes-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: PENGESAHAN KEHADIRAN ==================== -->
+    <section class="tab-panel" id="tab-kehadiran">
+      <div class="qr-checkin-banner" id="qr-checkin-banner" hidden>
+        <div>
+          <strong>Mod Daftar Masuk Melalui Kod QR</strong>
+          <p>Sila lengkapkan nama, unit dan pilih kerusi Meja-U atau status dalam talian di bawah untuk mengesahkan kehadiran anda.</p>
+        </div>
+        <span class="badge badge-amber" id="qr-checkin-siri">LIVE</span>
+      </div>
+
+      <div class="two-col-layout">
+        <section class="studio-card form-card">
+          <div class="card-header">
+            <div>
+              <h2>Pengesahan Kehadiran (RSVP &amp; Daftar Masuk)</h2>
+              <p class="card-sub">Sahkan kehadiran anda secara fizikal di meja bentuk-U atau secara dalam talian.</p>
+            </div>
+            <button class="btn btn-soft btn-sm" id="btn-open-qr-tab" type="button">Papar Kod QR</button>
+          </div>
+
+          <form id="form-attendance" class="stack-form">
+            <div class="form-row-2">
+              <label class="field">
+                <span>Nama Penuh Peserta *</span>
+                <input type="text" id="att-name" placeholder="cth. Cik Farah Nadia binti Kamal" required />
+              </label>
+              <label class="field">
+                <span>Unit / Bahagian *</span>
+                <select id="att-unit" required>
+                  <option value="Pengurusan">Pengurusan</option>
+                  <option value="Pentadbiran">Pentadbiran</option>
+                  <option value="Kewangan">Kewangan</option>
+                  <option value="Teknologi Maklumat">Teknologi Maklumat</option>
+                  <option value="Operasi">Operasi</option>
+                  <option value="Sumber Manusia">Sumber Manusia</option>
+                  <option value="Komunikasi Korporat">Komunikasi Korporat</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Jawatan</span>
+                <input type="text" id="att-role" placeholder="cth. Pegawai Tadbir" />
+              </label>
+              <label class="field">
+                <span>Status Kehadiran *</span>
+                <select id="att-status" required>
+                  <option value="Hadir Fizikal">Hadir Fizikal (Bilik Mesyuarat)</option>
+                  <option value="Hadir Dalam Talian">Hadir Dalam Talian</option>
+                  <option value="Tidak Hadir">Tidak Hadir (Bersebab)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Pilihan Kerusi Meja Bentuk-U</span>
+                <select id="att-seat">
+                  <option value="auto">Automatik (Kerusi Kosong Terdekat)</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Catatan / Nama Wakil (Jika berkaitan)</span>
+                <input type="text" id="att-note" placeholder="cth. Hadir tepat masa / Wakil: Pn. Salma" />
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Hantar Pengesahan Kehadiran</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="studio-card">
+          <div class="card-header">
+            <div>
+              <h2>Senarai Kehadiran Peserta</h2>
+              <p class="card-sub" id="attendance-summary-line">Memuatkan rekod kehadiran...</p>
+            </div>
+            <div class="filter-bar">
+              <input type="search" id="att-search" class="input-search" placeholder="Cari nama / unit..." />
+              <select id="att-filter" class="input-select">
+                <option value="all">Semua Status</option>
+                <option value="Hadir Fizikal">Hadir Fizikal</option>
+                <option value="Hadir Dalam Talian">Hadir Dalam Talian</option>
+                <option value="Tidak Hadir">Tidak Hadir</option>
+                <option value="Belum Sah">Belum Sah</option>
+              </select>
+              <button class="btn btn-soft btn-sm" id="btn-export-attendance-csv" type="button">Eksport CSV</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Peserta</th>
+                  <th>Unit / Jawatan</th>
+                  <th>Kerusi Meja-U</th>
+                  <th>Status</th>
+                  <th>Masa Sah</th>
+                  <th>Tindakan</th>
+                </tr>
+              </thead>
+              <tbody id="attendance-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MAKLUMBALAS ==================== -->
+    <section class="tab-panel" id="tab-maklumbalas">
+      <div class="two-col-layout">
+        <section class="studio-card form-card">
+          <div class="card-header">
+            <div>
+              <h2>Hantar Maklumbalas &amp; Perkara Berbangkit</h2>
+              <p class="card-sub">Rekodkan maklumbalas terhadap minit terdahulu, laporan tindakan, atau pembetulan teks minit.</p>
+            </div>
+          </div>
+
+          <form id="form-feedback" class="stack-form">
+            <label class="field">
+              <span>Tajuk Perkara / Maklumbalas *</span>
+              <input type="text" id="fb-title" placeholder="cth. Kemaskini perolehan sistem fail digital jabatan" required />
+            </label>
+
+            <div class="form-row-2">
+              <label class="field">
+                <span>Rujukan Minit / Perkara</span>
+                <input type="text" id="fb-ref" placeholder="cth. Minit Bil. 3/2026 - Para 4.2" />
+              </label>
+              <label class="field">
+                <span>Kategori</span>
+                <select id="fb-category">
+                  <option value="Laporan Tindakan">Laporan Tindakan</option>
+                  <option value="Maklumbalas Minit">Maklumbalas Minit</option>
+                  <option value="Isu Berbangkit">Isu Berbangkit</option>
+                  <option value="Pembetulan Minit">Pembetulan Minit</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="form-row-3">
+              <label class="field">
+                <span>Dikemukakan Oleh *</span>
+                <input type="text" id="fb-author" required />
+              </label>
+              <label class="field">
+                <span>Tindakan Oleh (PIC)</span>
+                <input type="text" id="fb-pic" placeholder="cth. Unit IT" />
+              </label>
+              <label class="field">
+                <span>Keutamaan</span>
+                <select id="fb-priority">
+                  <option value="Sederhana">Sederhana</option>
+                  <option value="Tinggi">Tinggi</option>
+                  <option value="Rendah">Rendah</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Perincian Maklumbalas *</span>
+              <textarea id="fb-detail" rows="3" placeholder="Nyatakan status kemajuan, punca isu, atau cadangan pindaan minit..." required></textarea>
+            </label>
+
+            <div class="form-actions">
+              <button class="btn btn-primary" type="submit">Rekodkan Maklumbalas</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Papan Maklumbalas Berstruktur (Gaya Papan Putih Bilik Mesyuarat) -->
+        <section class="studio-card whiteboard-surface">
+          <div class="card-header">
+            <div>
+              <h2>Papan Maklumbalas &amp; Tindakan Susulan</h2>
+              <p class="card-sub">Kemas kini status penyelesaian secara langsung semasa mesyuarat</p>
+            </div>
+            <div class="filter-bar">
+              <select id="fb-filter-status" class="input-select">
+                <option value="all">Semua Status</option>
+                <option value="Baru">Baru</option>
+                <option value="Dalam Tindakan">Dalam Tindakan</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+              <select id="fb-filter-category" class="input-select">
+                <option value="all">Semua Kategori</option>
+                <option value="Laporan Tindakan">Laporan Tindakan</option>
+                <option value="Maklumbalas Minit">Maklumbalas Minit</option>
+                <option value="Isu Berbangkit">Isu Berbangkit</option>
+                <option value="Pembetulan Minit">Pembetulan Minit</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="feedback-grid" id="feedback-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: CADANGAN & KOMEN LIVE ==================== -->
+    <section class="tab-panel" id="tab-live">
+      <div class="live-studio-grid">
+        <!-- Kiri: Papan Cadangan dengan Undian Live -->
+        <section class="studio-card whiteboard-surface">
+          <div class="card-header">
+            <div>
+              <h2>Papan Cadangan Peserta (Undian Live)</h2>
+              <p class="card-sub">Kemukakan cadangan baharu dan undi cadangan yang disokong secara langsung.</p>
+            </div>
+            <div class="filter-bar">
+              <select id="prop-sort" class="input-select">
+                <option value="votes">Undian Tertinggi</option>
+                <option value="newest">Terkini</option>
+              </select>
+            </div>
+          </div>
+
+          <form id="form-proposal" class="inline-proposal-form">
+            <div class="form-row-2">
+              <input type="text" id="prop-title" placeholder="Tajuk cadangan ringkas &amp; jelas..." required />
+              <select id="prop-category">
+                <option value="Operasi">Operasi</option>
+                <option value="Polisi &amp; Tatacara">Polisi &amp; Tatacara</option>
+                <option value="Teknologi &amp; Digital">Teknologi &amp; Digital</option>
+                <option value="Kebajikan Staf">Kebajikan Staf</option>
+              </select>
+            </div>
+            <div class="proposal-submit-row">
+              <input type="text" id="prop-desc" placeholder="Huraian ringkas atau justifikasi cadangan..." required />
+              <button class="btn btn-primary" type="submit">Hantar Cadangan</button>
+            </div>
+          </form>
+
+          <div class="proposals-list" id="proposals-list"></div>
+        </section>
+
+        <!-- Kanan: Aliran Komen Peserta Secara Live -->
+        <section class="studio-card live-chat-card">
+          <div class="card-header">
+            <div>
+              <div class="live-heading-row">
+                <span class="pulse-dot"></span>
+                <h2>Komen &amp; Perbincangan Live</h2>
+              </div>
+              <p class="card-sub">Mesej disinkronisasi serta-merta untuk semua peserta mesyuarat.</p>
+            </div>
+            <select id="comment-filter-tag" class="input-select">
+              <option value="all">Semua Tag</option>
+              <option value="Komen">Komen</option>
+              <option value="Soalan">Soalan</option>
+              <option value="Sokongan">Sokongan</option>
+              <option value="Tindakan">Tindakan</option>
+            </select>
+          </div>
+
+          <div class="pinned-banner" id="pinned-comment-banner" hidden></div>
+
+          <div class="comments-stream" id="comments-stream" aria-live="polite"></div>
+
+          <form id="form-comment" class="comment-composer">
+            <div class="composer-top">
+              <select id="comment-tag" class="input-select">
+                <option value="Komen">Komen</option>
+                <option value="Soalan">Soalan</option>
+                <option value="Sokongan">Sokongan</option>
+                <option value="Tindakan">Tindakan</option>
+              </select>
+              <span class="composer-identity">Sebagai: <strong id="composer-user-label">Aiman Zaki</strong></span>
+            </div>
+            <div class="composer-row">
+              <input type="text" id="comment-input" placeholder="Tulis komen, soalan atau respon secara langsung..." required />
+              <button class="btn btn-amber" type="submit">Hantar Live</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: MOD PROJEKTOR ==================== -->
+  <div class="modal-overlay projector-modal" id="modal-projector" hidden>
+    <div class="projector-frame">
+      <div class="projector-topbar">
+        <div class="proj-brand">
+          <span class="live-pill"><span class="pulse-dot"></span> PAPARAN SKRIN PROJEKTOR</span>
+          <span id="proj-modal-siri">Bil. 4 / 2026</span>
+        </div>
+        <button class="btn btn-ghost-light btn-sm" id="btn-close-projector" type="button">Tutup Mod Projektor (Esc)</button>
+      </div>
+
+      <div class="projector-body">
+        <div class="proj-left-stage">
+          <div class="proj-poster-card">
+            <span class="proj-poster-label">SEDANG DIBINCANGKAN</span>
+            <h2 id="proj-modal-title">Mesyuarat Pengurusan &amp; Operasi Jabatan</h2>
+            <p class="proj-active-topic" id="proj-modal-agenda">Agenda 2: Semakan Minit Bil. 3/2026</p>
+
+            <div class="proj-kpis">
+              <div class="proj-kpi-box">
+                <span id="proj-kpi-quorum">0/0</span>
+                <small>Kehadiran &amp; Kuorum</small>
+              </div>
+              <div class="proj-kpi-box">
+                <span id="proj-kpi-feedback">0</span>
+                <small>Maklumbalas Aktif</small>
+              </div>
+              <div class="proj-kpi-box">
+                <span id="proj-kpi-proposals">0</span>
+                <small>Cadangan Live</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="proj-top-proposals">
+            <h3>Cadangan Undian Tertinggi</h3>
+            <div id="proj-proposals-list"></div>
+          </div>
+        </div>
+
+        <div class="proj-right-stage">
+          <h3>Aliran Komen Peserta Secara Live</h3>
+          <div class="proj-comments-feed" id="proj-comments-list"></div>
+          <div class="proj-qr-box">
+            <canvas id="proj-qr-canvas" width="110" height="110" aria-label="Kod QR Pengesahan Kehadiran"></canvas>
+            <div>
+              <span class="proj-poster-label" style="margin-bottom:4px">IMBAS QR KEHADIRAN</span>
+              <p style="font-size:12px;color:#EDE9FE">Imbas menggunakan kamera telefon untuk daftar masuk terus ke laman ini.</p>
+              <small id="proj-qr-url-label" style="font-size:10.5px;color:#F6BA53;word-break:break-all"></small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PRATONTON MINIT ==================== -->
+  <div class="modal-overlay" id="modal-preview" hidden>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="preview-modal-title">Pratonton Minit Mesyuarat</h3>
+          <p class="card-sub" id="preview-modal-meta"></p>
+        </div>
+        <button class="btn btn-icon" id="btn-close-preview" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body" id="preview-modal-body"></div>
+      <div class="modal-footer">
+        <button class="btn btn-soft" id="btn-preview-download" type="button">Muat Turun Fail Asal</button>
+        <button class="btn btn-primary" id="btn-close-preview-2" type="button">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: IDENTITI PESERTA ==================== -->
+  <div class="modal-overlay" id="modal-profile" hidden>
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header">
+        <h3>Identiti Peserta Aktif</h3>
+        <button class="btn btn-icon" id="btn-close-profile" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="form-profile" class="modal-body stack-form">
+        <label class="field">
+          <span>Nama Anda *</span>
+          <input type="text" id="profile-name" required />
+        </label>
+        <label class="field">
+          <span>Unit / Bahagian</span>
+          <select id="profile-unit">
+            <option value="Pengurusan">Pengurusan</option>
+            <option value="Pentadbiran">Pentadbiran</option>
+            <option value="Kewangan">Kewangan</option>
+            <option value="Teknologi Maklumat">Teknologi Maklumat</option>
+            <option value="Operasi">Operasi</option>
+            <option value="Sumber Manusia">Sumber Manusia</option>
+            <option value="Komunikasi Korporat">Komunikasi Korporat</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Peranan Dalam Mesyuarat</span>
+          <select id="profile-role">
+            <option value="Peserta">Peserta</option>
+            <option value="Setiausaha">Setiausaha (Boleh Sahkan Minit &amp; Pin Komen)</option>
+            <option value="Pengerusi">Pengerusi (Kawalan Penuh)</option>
+          </select>
+        </label>
+        <div class="modal-footer flush">
+          <button class="btn btn-primary" type="submit">Simpan Identiti</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SUNTING INFO MESYUARAT ==================== -->
+  <div class="modal-overlay" id="modal-meeting-info" hidden>
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <h3>Sunting Maklumat Mesyuarat</h3>
+        <button class="btn btn-icon" id="btn-close-meeting-info" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <form id="form-meeting-info" class="modal-body stack-form">
+        <label class="field">
+          <span>Tajuk Mesyuarat *</span>
+          <input type="text" id="edit-meeting-title" required />
+        </label>
+        <div class="form-row-2">
+          <label class="field">
+            <span>Bilangan / Siri</span>
+            <input type="text" id="edit-meeting-siri" required />
+          </label>
+          <label class="field">
+            <span>Tarikh &amp; Masa</span>
+            <input type="text" id="edit-meeting-datetime" required />
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label class="field">
+            <span>Lokasi / Bilik</span>
+            <input type="text" id="edit-meeting-location" required />
+          </label>
+          <label class="field">
+            <span>Status Sesi</span>
+            <select id="edit-meeting-status">
+              <option value="MESYUARAT LIVE">Sedang Berlangsung (LIVE)</option>
+              <option value="AKAN DATANG">Akan Datang</option>
+              <option value="TAMAT">Mesyuarat Tamat</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row-2">
+          <label class="field">
+            <span>Pengerusi</span>
+            <input type="text" id="edit-meeting-chair" required />
+          </label>
+          <label class="field">
+            <span>Setiausaha</span>
+            <input type="text" id="edit-meeting-secretary" required />
+          </label>
+        </div>
+        <label class="field">
+          <span>Senarai Agenda / Intipati Mesyuarat (1 baris = 1 agenda)</span>
+          <textarea id="edit-meeting-agendas" rows="4" placeholder="1. Kata Aluan Pengerusi&#10;2. Pengesahan Minit Terdahulu"></textarea>
+        </label>
+        <div class="modal-footer flush">
+          <button class="btn btn-primary" type="submit">Kemas Kini Maklumat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TUKAR / CIPTA MESYUARAT BAHARU ==================== -->
+  <div class="modal-overlay" id="modal-meetings" hidden>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <div>
+          <h3>Pengurusan &amp; Penukar Mesyuarat</h3>
+          <p class="card-sub">Pilih mesyuarat sedia ada atau cipta sesi mesyuarat baharu dengan tajuk, agenda, kehadiran dan minit berasingan.</p>
+        </div>
+        <button class="btn btn-icon" id="btn-close-meetings" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body stack-form">
+        <div>
+          <h4 style="margin-bottom:8px">Senarai Sesi Mesyuarat Tersimpan</h4>
+          <div class="meetings-switcher-list" id="meetings-switcher-list"></div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border-arch);margin:4px 0" />
+
+        <form id="form-new-meeting" class="stack-form">
+          <h4>Cipta Mesyuarat Baharu</h4>
+          <div class="form-row-2">
+            <label class="field">
+              <span>Tajuk Mesyuarat Baharu *</span>
+              <input type="text" id="new-meeting-title" placeholder="cth. Mesyuarat Jawatankuasa Teknikal ICT" required />
+            </label>
+            <label class="field">
+              <span>Bilangan / Siri *</span>
+              <input type="text" id="new-meeting-siri" placeholder="cth. Bil. 1 / 2027" required />
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label class="field">
+              <span>Tarikh &amp; Masa *</span>
+              <input type="text" id="new-meeting-datetime" placeholder="cth. 5 Januari 2027 • 10:00 Pagi" required />
+            </label>
+            <label class="field">
+              <span>Lokasi / Bilik *</span>
+              <input type="text" id="new-meeting-location" placeholder="cth. Bilik Persidangan Utama" required />
+            </label>
+          </div>
+          <div class="form-row-2">
+            <label class="field">
+              <span>Pengerusi *</span>
+              <input type="text" id="new-meeting-chair" required />
+            </label>
+            <label class="field">
+              <span>Setiausaha *</span>
+              <input type="text" id="new-meeting-secretary" required />
+            </label>
+          </div>
+          <label class="field">
+            <span>Intipati / Agenda Mesyuarat (1 baris = 1 agenda)</span>
+            <textarea id="new-meeting-agendas" rows="4" placeholder="Kata Aluan Pengerusi &amp; Pengesahan Kuorum&#10;Pengesahan Minit Mesyuarat Terdahulu&#10;Perkara Berbangkit&#10;Pembentangan Kertas Kerja&#10;Hal-Hal Lain"></textarea>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="new-meeting-copy-staff" checked />
+            <span>Salin senarai ahli jabatan daripada mesyuarat semasa (status kehadiran ditetapkan kepada <strong>Belum Sah</strong>)</span>
+          </label>
+          <div class="modal-footer flush">
+            <button class="btn btn-primary" type="submit">Cipta &amp; Buka Mesyuarat Baharu</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: TETAPAN & EKSPORT ==================== -->
+  <div class="modal-overlay" id="modal-settings" hidden>
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <h3>Tetapan, Sandaran &amp; Mod Pelayan LAN</h3>
+        <button class="btn btn-icon" id="btn-close-settings" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body stack-form">
+        <div class="info-box">
+          <strong>Sinkronisasi Live Pelbagai Peranti (LAN)</strong>
+          <p>Secara lalai, semua tab pelayar pada komputer ini bersinkronisasi secara masa nyata melalui <code>BroadcastChannel</code>. Untuk membolehkan peserta di telefon pintar atau laptop lain dalam bilik mesyuarat berinteraksi serentak, jalankan fail <code>Buka-Pelayan-Live.bat</code> di dalam folder projek ini.</p>
+        </div>
+        <div class="settings-actions-grid">
+          <button class="btn btn-soft" id="btn-export-json" type="button">Eksport Semua Data (JSON)</button>
+          <label class="btn btn-soft file-btn">
+            <span>Import Data (JSON)</span>
+            <input type="file" id="input-import-json" accept=".json" hidden />
+          </label>
+          <button class="btn btn-danger-soft" id="btn-reset-demo" type="button">Set Semula Data Contoh</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: KOD QR PENGESAHAN KEHADIRAN ==================== -->
+  <div class="modal-overlay" id="modal-qr" hidden>
+    <div class="modal-dialog modal-md">
+      <div class="modal-header">
+        <div>
+          <h3>Kod QR Pengesahan Kehadiran</h3>
+          <p class="card-sub">Peserta hanya perlu imbas kod QR ini untuk terus ke borang Pengesahan Kehadiran mesyuarat semasa.</p>
+        </div>
+        <button class="btn btn-icon" id="btn-close-qr" type="button" aria-label="Tutup">&times;</button>
+      </div>
+      <div class="modal-body stack-form">
+        <div class="qr-preview-box">
+          <div class="qr-canvas-frame">
+            <canvas id="qr-canvas" width="240" height="240" aria-label="Kod QR Kehadiran"></canvas>
+          </div>
+          <div class="qr-meta-side">
+            <span class="badge badge-indigo" id="qr-modal-siri">Bil. 4 / 2026</span>
+            <h4 id="qr-modal-title">Mesyuarat Pengurusan &amp; Operasi Jabatan</h4>
+            <p class="card-sub">Apabila diimbas, pautan ini akan membuka tab <strong>Kehadiran</strong> secara automatik dan mengemas kini pelan Meja Bentuk-U secara langsung.</p>
+            <div class="btn-group">
+              <button class="btn btn-primary btn-sm" id="btn-download-qr" type="button">Muat Turun Poster QR (PNG)</button>
+              <button class="btn btn-soft btn-sm" id="btn-copy-qr-url" type="button">Salin Pautan</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>Pautan URL Pengesahan (Boleh disunting jika guna IP Wi-Fi / domain khas)</span>
+          <input type="text" id="qr-url-input" placeholder="http://192.168.1.50:8088/?daftar=kehadiran" />
+        </label>
+
+        <div class="info-box" id="qr-network-hint">
+          <strong>Tip Imbasan Telefon Pintar</strong>
+          <p id="qr-network-hint-text">Memeriksa alamat rangkaian tempatan...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="qrcode.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
